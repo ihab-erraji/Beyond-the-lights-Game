@@ -1,0 +1,482 @@
+# Gate questions (OOP). Format: Q: question   A: wrong answer   A*: right answer   (blank line between questions)
+# Use \n inside a line for a new line. 2 to 5 answers, exactly one A*.
+
+Q: Which OOP principle is about hiding an object's internal state and only exposing it through a controlled public interface?
+A: Polymorphism
+A: Inheritance
+A*: Encapsulation
+A: Composition
+
+Q: Which statement about method OVERRIDING is true?
+A: It means several methods in the same class share a name but have different parameters
+A*: A subclass provides its own implementation of a method with the same signature as in its parent
+A: It is always resolved at compile time
+A: It creates a new method that the parent class cannot see
+
+Q: In C++, what must be true so that calling a method through a base-class pointer runs the derived-class version?
+A: The method must be static in the base class
+A: The method must be private in the base class
+A*: The method must be declared virtual in the base class
+A: The derived class must be declared final
+
+Q: What is the output?\nstruct A { virtual void f() { cout << "A"; } };\nstruct B : A { void f() override { cout << "B"; } };\nA* p = new B();\np->f();
+A: A
+A*: B
+A: AB
+A: It does not compile
+
+Q: What is the output?\nstruct A { void f() { cout << "A"; } };\nstruct B : A { void f() { cout << "B"; } };\nA* p = new B();\np->f();
+A*: A
+A: B
+A: AB
+A: Undefined behavior
+
+Q: What is the output?\nstruct A { A() { cout << "A"; } ~A() { cout << "a"; } };\nstruct B : A { B() { cout << "B"; } ~B() { cout << "b"; } };\nint main() { B x; }
+A: ABab
+A: BAab
+A*: ABba
+A: BAba
+
+Q: Why should the destructor of a polymorphic base class be virtual in C++?
+A: So the class can have a copy constructor
+A*: So deleting a derived object through a base pointer also runs the derived destructor
+A: So the destructor can be overloaded
+A: So the object is deleted automatically when it goes out of scope
+
+Q: A class contains at least one pure virtual function (virtual void f() = 0;). What does this imply?
+A: The class cannot have any data members
+A: The function f can never be defined
+A*: The class is abstract and cannot be instantiated directly
+A: All derived classes become abstract automatically
+
+Q: A Car owns an Engine that is created with the car and destroyed with it. Which relationship is this?
+A: Inheritance
+A: Simple association
+A*: Composition
+A: Polymorphism
+
+Q: Which pair correctly describes "is-a" and "has-a"?
+A: Is-a = composition, has-a = inheritance
+A*: Is-a = inheritance, has-a = composition or aggregation
+A: Is-a = encapsulation, has-a = abstraction
+A: Is-a = overloading, has-a = overriding
+
+Q: What is "object slicing" in C++?
+A: Splitting a large object into smaller threads
+A: Deleting only part of an array of objects
+A*: Copying a derived object into a base-class object by value, losing the derived part
+A: Hiding private members from derived classes
+
+Q: The Liskov Substitution Principle says that:
+A: A class should have only one reason to change
+A: Classes should be open for modification and closed for extension
+A*: Objects of a subclass must be usable wherever the base class is expected without breaking correctness
+A: High-level modules should depend on concrete classes
+
+Q: The Open/Closed Principle says that software entities should be:
+A: Open for modification, closed for extension
+A*: Open for extension, closed for modification
+A: Open for inheritance, closed for composition
+A: Open for all users, closed for the compiler
+
+Q: Which of these is resolved at COMPILE time?
+A: Overriding a virtual method called through a base pointer
+A*: Choosing between overloaded methods based on argument types
+A: Calling a method through a vtable
+A: Dynamic casting of a base pointer
+
+Q: What is the "diamond problem"?
+A: Two objects of the same class sharing one memory address
+A*: Ambiguity when a class inherits from two classes that both inherit from the same base
+A: A class that has four constructors
+A: A virtual function that is never overridden
+
+Q: Which access level lets a member be used inside its own class and inside derived classes, but not from unrelated code?
+A: private
+A*: protected
+A: public
+A: friend
+
+Q: A static data member of a class is:
+A: Created separately for every object
+A: Constant by definition
+A*: Shared by all objects of the class
+A: Only accessible inside constructors
+
+Q: In Java, what does declaring a class final mean?
+A: Its objects cannot be modified
+A: It must be abstract
+A*: It cannot be extended by a subclass
+A: It has no constructor
+
+Q: In Java, which statement is correct?
+A: A class can extend several classes but implement only one interface
+A*: A class can extend only one class but can implement several interfaces
+A: A class can neither extend nor implement anything
+A: Interfaces can have instance constructors
+
+Q: When is a copy constructor typically called?
+A: When a pointer to an object is declared
+A: When an object is passed by reference
+A*: When an object is passed by value to a function
+A: When a destructor finishes
+
+Q: What does the "this" pointer refer to inside a non-static member function?
+A: The base class of the object
+A: The first object ever created
+A*: The object on which the function was called
+A: The class itself, not an object
+
+Q: Which best describes abstraction?
+A: Bundling data and methods in one unit
+A*: Exposing only the essential features and hiding the unnecessary details
+A: Creating a new class from an existing one
+A: Using one name for several methods
+
+Q: Which statement about constructors is correct?
+A: They must return void
+A: They can be called explicitly like normal methods on an existing object
+A*: They have the same name as the class and no return type
+A: A class can have only one constructor
+
+Q: In C++, virtual function calls are usually implemented with:
+A: A global function table shared by the whole program
+A*: A hidden pointer in each object that points to the class's virtual table (vtable)
+A: A copy of the function inside every object
+A: A runtime compiler
+
+Q: Which is NOT a typical benefit of encapsulation?
+A: Class internals can change without breaking users of the class
+A: Invalid states can be prevented by validating changes in setters
+A*: Any part of the program can modify the object's fields directly
+A: The public interface stays small and clear
+
+Q: In Java, which keyword is used inside a subclass constructor to call the parent class constructor?
+A*: super
+A: this
+A: parent
+A: base
+
+Q: In Python, which special method is automatically called to initialize a new instance of a class?
+A: __create__
+A*: __init__
+A: __start__
+A: __construct__
+
+Q: In Java, which class is the implicit superclass of every class?
+A: Base
+A: Class
+A*: Object
+A: Root
+
+Q: Which design pattern guarantees that a class has only one instance and gives a global access point to it?
+A: Factory Method
+A*: Singleton
+A: Decorator
+A: Observer
+
+Q: What is the main purpose of the Observer pattern?
+A: To create objects without exposing the creation logic
+A: To convert one interface into another
+A*: To notify dependent objects automatically when another object changes state
+A: To add behavior to an object by wrapping it
+
+Q: What does the Factory Method pattern do?
+A: Guarantees a single instance of a class
+A*: Defines an interface for creating an object but lets subclasses decide which class to instantiate
+A: Lets an object change its behavior when its state changes
+A: Copies an object by cloning it
+
+Q: In a UML class diagram, an arrow with a hollow triangle head represents:
+A: Composition
+A: Dependency
+A*: Inheritance (generalization)
+A: Aggregation
+
+Q: In a UML class diagram, a line ending with a FILLED diamond represents:
+A: Inheritance
+A*: Composition
+A: Interface implementation
+A: Dependency
+
+Q: Which feature belongs to a Java abstract class but NOT to an interface?
+A: It can declare abstract methods
+A: It can be used as a reference type
+A: It can contain constants (static final fields)
+A*: It can have instance fields that hold state and constructors
+
+Q: The "Rule of Three" in C++ says that if a class needs a custom ...
+A: constructor, setter or getter, it needs all three
+A*: destructor, copy constructor or copy assignment operator, it probably needs all three
+A: virtual function, template or friend, it needs all three
+A: default constructor, move constructor or swap, it needs all three
+
+Q: In C++, what does the const at the end of a member function declaration mean?   void f() const;
+A: The function returns a constant value
+A: The function can only be called on temporary objects
+A*: The function promises not to modify the object's (non-mutable) data members
+A: The function cannot be overridden
+
+Q: What is the effect of the keyword explicit on a C++ constructor with one parameter?
+A: It makes the constructor run faster
+A*: It prevents the compiler from using it for implicit conversions
+A: It makes the constructor private
+A: It forces the constructor to be virtual
+
+Q: What is a friend function in C++?
+A: A member function that is always virtual
+A*: A non-member function that is allowed to access the private and protected members of a class
+A: A function that is inherited by all derived classes
+A: A function that can only call public members
+
+Q: Which of the following is an example of STATIC (compile-time) polymorphism in C++?
+A: Calling a virtual function through a base-class pointer
+A: Using dynamic_cast on a base pointer
+A*: Calling a function template with different types
+A: Deleting a derived object through a base pointer
+
+Q: In Java, a subclass overrides a public method of its parent and declares it protected. What happens?
+A: It works, and the method becomes protected for everyone
+A: It works, but only a warning is shown
+A*: Compilation error: an overriding method cannot reduce the visibility
+A: It works only if the parent class is abstract
+
+Q: In Java, a subclass declares a static method with the same signature as a static method of its parent. This is:
+A: Overriding with dynamic dispatch
+A*: Method hiding: the call is resolved by the declared type, not by the actual object
+A: Overloading
+A: A compile-time error
+
+Q: What does Dependency Injection mean?
+A: A class creates all of its dependencies itself in its constructor
+A*: A class receives the objects it depends on from the outside instead of creating them
+A: A class inherits all the methods of its dependencies
+A: A class hides its dependencies using private members
+
+Q: The Single Responsibility Principle states that:
+A*: A class should have only one reason to change
+A: A class should have only one method
+A: A class should have only one instance
+A: A class should inherit from only one parent
+
+Q: The Dependency Inversion Principle states that:
+A: Low-level modules should control high-level modules
+A*: High-level modules should depend on abstractions, not on concrete implementations
+A: Every class should depend on as many classes as possible
+A: Dependencies should always be created with the new operator
+
+Q: The Interface Segregation Principle states that:
+A: Every class must implement all interfaces of the system
+A: Interfaces should be as large as possible to avoid duplication
+A*: Clients should not be forced to depend on methods they do not use
+A: An interface must contain only one method and no constants
+
+Q: Which of the following is an example of RUNTIME polymorphism?
+A: Two methods with the same name and different parameters
+A*: Calling an overridden method through a reference of the parent type
+A: Using the + operator on integers and on doubles
+A: Declaring a constant in an interface
+
+Q: What does Python use to decide the order in which parent classes are searched in multiple inheritance?
+A: The alphabetical order of the class names
+A: A random order chosen at startup
+A*: The Method Resolution Order (MRO), computed with C3 linearization
+A: Only the last parent class listed
+
+Q: In Python, an attribute named __secret defined inside class Foo is internally renamed to:
+A: Foo.__secret
+A: _secret__Foo
+A*: _Foo__secret
+A: __Foo_secret
+
+Q: Does Java allow a class to inherit from two classes directly (multiple inheritance of classes)?
+A: Yes, using the keyword extends twice
+A: Yes, but only if both classes are abstract
+A*: No, but a class can implement several interfaces
+A: No, and a class cannot implement any interface
+
+Q: In Java, an object becomes eligible for garbage collection when:
+A: Its constructor finishes
+A: The method that created it returns, whatever happens to its references
+A*: It is no longer reachable through any live reference
+A: The keyword delete is used on it
+
+Q: In Java, for two different objects a and b, what is the difference between a == b and a.equals(b) when equals is properly overridden?
+A: There is no difference
+A*: == compares references (same object?), equals compares the logical content
+A: == compares the content, equals compares references
+A: == works only for primitives, equals only for arrays
+
+Q: In Java, when you override equals(Object) you should also override:
+A: toString()
+A*: hashCode()
+A: finalize()
+A: clone()
+
+Q: What is the main property of std::unique_ptr in C++?
+A: Ownership is shared among several pointers using a counter
+A*: It has exclusive ownership of the object: it cannot be copied, only moved
+A: It never deletes the object it points to
+A: It can only point to arrays
+
+Q: What happens with std::shared_ptr when the last shared_ptr that owns an object is destroyed?
+A: Nothing, the object stays in memory
+A: The program terminates
+A*: The object is destroyed (the reference count reaches zero)
+A: The object is copied to a new owner
+
+Q: An array was allocated with  int* p = new int[10];  How must it be released in C++?
+A: delete p;
+A*: delete[] p;
+A: free(p);
+A: p = nullptr;
+
+Q: What is the main idea of move semantics in C++11?
+A: Moving an object to another memory address without changing it
+A*: Transferring the resources of a temporary (rvalue) object instead of copying them
+A: Making all objects immutable
+A: Forbidding the use of pointers
+
+Q: What is the output?\nclass A { public: A(int x) { cout << "A" << x; } };\nclass B : public A { public: B() : A(5) { cout << "B"; } };\nint main() { B b; }
+A: B5A
+A: BA5
+A*: A5B
+A: It does not compile
+
+Q: What is the output (C++)?\nstruct Base { Base() { init(); } virtual void init() { cout << "Base"; } };\nstruct Derived : Base { void init() override { cout << "Derived"; } };\nint main() { Derived d; }
+A*: Base
+A: Derived
+A: BaseDerived
+A: Undefined behavior
+
+Q: Which statement about abstract classes in Java is correct?
+A: They cannot have constructors
+A: They can be instantiated with new if they have at least one method body
+A*: They can have constructors, which are called by the subclasses' constructors
+A: They cannot contain any concrete method
+
+Q: Which pair describes a GOOD object-oriented design?
+A: Low cohesion and high coupling
+A: Low cohesion and low coupling
+A*: High cohesion and low coupling
+A: High cohesion and high coupling
+
+Q: What is delegation in OOP?
+A: An object inherits all the private members of another object
+A*: An object handles a request by passing it to another (helper) object
+A: A class is split into several threads
+A: A method calls itself
+
+Q: Which pair of declarations is NOT valid overloading in the same class (Java or C++)?
+A: int f(int x);   and   int f(double x);
+A: void f(int x);   and   void f(int x, int y);
+A*: int f(int x);   and   double f(int x);
+A: void f(int x);   and   void f(char x);
+
+Q: In C++, when does the compiler generate a default constructor for a class?
+A: Always, even if other constructors are declared
+A*: Only if the class declares no constructor at all
+A: Only if the class has no data members
+A: Only if the class is abstract
+
+Q: In Java, what does declaring a METHOD as final mean?
+A: It cannot be called more than once
+A: It must be static
+A*: It cannot be overridden in subclasses
+A: It cannot throw exceptions
+
+Q: In Java, a variable of reference type is declared final (final List<String> names = new ArrayList<>();). What is true?
+A: The list can never be modified
+A*: The variable cannot be reassigned to another list, but the list's content can change
+A: The list can only be read, never written
+A: The code does not compile
+
+Q: In C++, what does the mutable keyword allow?
+A: A member to be modified even inside a const member function
+A: A class to be modified at runtime by other classes
+A: A pointer to change its type
+A: A function to be redefined later
+
+Q: Which design makes a Java class immutable?
+A: Public fields and setters that validate their input
+A*: Private final fields, no setters, and no way to modify the state after construction
+A: Making the class abstract
+A: Using static fields for all its data
+
+Q: In a UML diagram, what does the multiplicity 1..* on an association end mean?
+A: Exactly zero or one
+A: Exactly one
+A*: One or more
+A: Any number of objects, including none
+
+Q: Why is "favor composition over inheritance" a common design advice?
+A: Because inheritance is not supported in modern languages
+A: Because composition always runs faster
+A*: Because inheritance tightly couples the subclass to the parent's implementation, while composition is more flexible
+A: Because composition removes the need for interfaces
+
+Q: What is duck typing in Python?
+A: Declaring the type of every variable explicitly
+A*: The behavior of an object is judged by the methods it has, not by its declared class
+A: A way to convert a string to a number
+A: A tool that checks types at compile time
+
+Q: Which of these is a CREATIONAL design pattern?
+A: Adapter
+A: Observer
+A: Strategy
+A*: Builder
+
+Q: What does the Adapter pattern do?
+A: Guarantees that only one object exists
+A*: Converts the interface of a class into another interface that clients expect
+A: Lets many objects observe one subject
+A: Defines the skeleton of an algorithm in a base class
+
+Q: What does the Strategy pattern do?
+A: Creates a family of related objects without naming their classes
+A*: Encapsulates interchangeable algorithms behind a common interface so one can be chosen at runtime
+A: Provides a simplified interface to a complex subsystem
+A: Ensures an object is created only once
+
+Q: What does the Decorator pattern do?
+A: It copies an object and its fields
+A*: It adds responsibilities to an object dynamically by wrapping it in another object with the same interface
+A: It hides the creation of objects
+A: It forces subclasses to implement a method
+
+Q: In Java, what does this(...) do when it is used inside a constructor?
+A: It calls the constructor of the parent class
+A*: It calls another constructor of the same class
+A: It creates a copy of the current object
+A: It calls the destructor of the current object
+
+Q: Which relationship is described by: "a Library contains Books, but the books can still exist if the library is closed"?
+A: Composition
+A: Inheritance
+A*: Aggregation
+A: Overloading
+
+Q: What is an inner (nested) class in Java used for?
+A: To make the outer class abstract
+A*: To define a class inside another class when it is logically tied to it
+A: To avoid using constructors
+A: To inherit from two classes
+
+Q: Which problem does the keyword virtual (virtual inheritance) in C++ solve?
+A: It makes all functions run faster
+A: It prevents a class from being copied
+A*: It ensures a shared base class has only one instance in the diamond problem
+A: It allows private members to be inherited
+
+Q: In Java, what is the purpose of the instanceof operator?
+A: To create a new instance of a class
+A*: To test whether an object is an instance of a given class or interface
+A: To compare two objects for equality
+A: To copy an object
+
+Q: Which of these statements about polymorphism is correct?
+A: It lets a class have only one form
+A*: It lets the same interface or method name behave differently depending on the actual object
+A: It hides the data of an object
+A: It creates new classes from existing ones
