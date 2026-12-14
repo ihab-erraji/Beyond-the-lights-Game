@@ -211,5 +211,5 @@ void World::update(const Input& in) {
     if (hit) { hero.dead = true; hero.deadTimer = 0; ++deaths; }
 
     if (!h.overlaps(exit)) exitLocked = false;
-    else if (!exitLocked) completed = true;
+    else if (!exitLocked && keysTaken() >= static_cast<int>(keys.size())) completed = true;   // the portal opens only with every key
 }

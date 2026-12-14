@@ -19,7 +19,8 @@ public:
     void run();
 
 private:
-    enum class Screen { MainMenu, Settings, Controls, SoundSettings, Graphics, Language, Character, StageSelect, Playing, Question, Paused, Complete };
+    enum class Screen { MainMenu, Settings, Controls, SoundSettings, Graphics, Language, Character, StageSelect, Playing, Question, Paused, Complete, Message };
+    enum class Msg { Intro, OutOfHearts, Win, Lose };
 
     void openWindow();
     void handleEvents();
@@ -73,7 +74,11 @@ private:
     void pauseChoice(int item);
     bool controlsHit(sf::Vector2f point, int& row, int& slot) const;
     void handleControlsMouse(const sf::Event& event);
-    void startStage(int stageIndex);
+    void startStage(int stageIndex, bool intro = false);
+    void openMessage(Msg kind);
+    void confirmMessage();
+    void drawMessage();
+    void drawHearts();
     void showStages();
     void saveProgress() const;
     // Gate question: asked when the hero reaches the portal; a right answer finishes the stage
@@ -103,6 +108,7 @@ private:
     Controls controls;
     Sounds sounds;
     int sndRow = 0;
+    int sndDrag = -1;                 // slider row being dragged with the mouse (-1 = none)
     bool settingsFromPause = false;   // true when Settings was opened from the in-game pause menu
     float stepTimer = 0;
     std::filesystem::path controlsFile;
@@ -115,6 +121,12 @@ private:
     // Stages: 5. unlocked = how many stages the player may start
     static constexpr int StageCount = 5;
     int stage = 0, unlocked = 1;
+    static constexpr int MaxHearts = 3;        // falls allowed per stage: the 3rd fall restarts the stage
+    static constexpr int FinalQuestions = 3;   // questions at the portal of the last stage
+    int finalCorrect = 0;
+    Msg msgKind = Msg::Intro;
+    std::string msgTitle;
+    std::vector<std::string> msgLines;
     Quiz quiz;
     Question question;
     std::vector<std::string> questionLines;

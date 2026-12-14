@@ -12,6 +12,7 @@ extern "C" __declspec(dllimport) unsigned int __stdcall timeBeginPeriod(unsigned
 #include <cstdlib>
 #include <system_error>
 #include <fstream>
+#include <filesystem>
 #include <stdexcept>
 
 namespace {
@@ -239,6 +240,7 @@ void Game::saveProgress() const {
 
 void Game::finishStage() {
     sounds.play(Sfx::Complete);
+    if (stage + 1 >= StageCount) { openMessage(Msg::Win); return; }   // last stage: the player is free
     screen = Screen::Complete;
     if (stage + 1 < StageCount) {
         unlocked = std::max(unlocked, stage + 2);
@@ -315,8 +317,111 @@ void Game::answerQuestion(int option) {
 
 void Game::continueAfterQuestion() {
     sounds.play(Sfx::Select);
-    if (questionAnswer == question.correct) finishStage();
+    const bool right = questionAnswer == question.correct;
+    if (stage + 1 >= StageCount) {              // last portal: 3 questions, one mistake loses the whole game
+        if (!right) openMessage(Msg::Lose);
+        else if (++finalCorrect >= FinalQuestions) finishStage();
+        else openQuestion();
+    }
+    else if (right) finishStage();
     else startStage(stage);     // wrong answer: the stage restarts from the very beginning
+}
+
+// ---- Messages: story at the start, out of hearts, win, lose ----
+void Game::openMessage(Msg kind) {
+    msgKind = kind;
+    const char* body = "";
+    switch (kind) {
+    case Msg::Intro:
+        msgTitle = "BELOW THE LIGHT";
+        body = "You are trapped in an underground world, Below the Light.\nTo get out you must go through several stages: collect keys, open doors and answer questions.\nYou have 3 hearts in every stage: each fall costs one heart.\nGood luck!";
+        sounds.play(Sfx::Checkpoint);
+        break;
+    case Msg::OutOfHearts:
+        msgTitle = "NO HEARTS LEFT";
+        body = "You fell 3 times.\nThe stage starts again from the beginning.";
+        sounds.play(Sfx::Death);
+        break;
+    case Msg::Win:
+        msgTitle = "YOU WIN!";
+        body = "You answered all three final questions.\nYou are free: you leave the underground world and see the light again.";
+        sounds.play(Sfx::Complete);
+        break;
+    case Msg::Lose:
+        msgTitle = "YOU LOSE";
+        body = "You failed the final gate.\nYou must start again from stage 1, and stages 2 to 5 are locked again.";
+        sounds.play(Sfx::Death);
+        break;
+    }
+    msgLines = wrapLines(Loc::tr(body), 26, 860.f);
+    input = Input{};
+    screen = Screen::Message;
+}
+
+void Game::confirmMessage() {
+    sounds.play(Sfx::Select);
+    switch (msgKind) {
+    case Msg::Intro: screen = Screen::Playing; break;
+    case Msg::OutOfHearts: startStage(stage); break;
+    case Msg::Win: showMainMenu(); break;
+    case Msg::Lose:
+        unlocked = 1;            // stages 2-5 are locked again
+        saveProgress();
+        startStage(0, true);
+        break;
+    }
+}
+
+void Game::drawMessage() {
+    sf::RectangleShape veil({ 1280.f, 720.f });
+    veil.setFillColor(sf::Color(3, 8, 20, 200));
+    window.draw(veil);
+    const sf::FloatRect panel({ 190.f, 110.f }, { 900.f, 500.f });
+    Ui::frame(window, panel, true, false, time);
+    const sf::Color accent = msgKind == Msg::Win ? sf::Color(150, 255, 170)
+        : (msgKind == Msg::Lose || msgKind == Msg::OutOfHearts) ? sf::Color(255, 150, 160) : sf::Color(255, 232, 160);
+    text(msgTitle, 44, { 640.f, 140.f }, accent, true, 820.f);
+    for (std::size_t i = 0; i < msgLines.size(); ++i) {
+        const sf::String ts = Loc::ui(msgLines[i]);
+        sf::Text t(assets.font, ts, 26);
+        const sf::FloatRect b = t.getLocalBounds();
+        const float w = b.position.x + b.size.x;
+        const float k = w > 860.f ? 860.f / w : 1.f;
+        t.setScale({ k, k });
+        const bool rtl = hasArabic(msgLines[i]);
+        t.setPosition({ rtl ? 1040.f - w * k : 220.f, 220.f + static_cast<float>(i) * 40.f });
+        t.setFillColor(sf::Color(235, 248, 255));
+        window.draw(t);
+    }
+    text("Click or press Enter to continue", 20, { 640.f, 568.f }, sf::Color(150, 185, 215), true);
+}
+
+// three hearts: every fall takes one
+void Game::drawHearts() {
+    const int left = std::max(0, MaxHearts - world.deaths);
+    // textures/heart.png and heart_empty.png; if they are missing the old heart glyph is drawn instead
+    static int haveImages = -1;
+    if (haveImages < 0)
+        haveImages = (std::filesystem::exists(assets.root / "textures" / "heart.png") &&
+            std::filesystem::exists(assets.root / "textures" / "heart_empty.png")) ? 1 : 0;
+    for (int i = 0; i < MaxHearts; ++i) {
+        if (haveImages) {
+            sf::Sprite h(assets.texture(i < left ? "heart" : "heart_empty"));
+            const sf::Vector2u ts = h.getTexture().getSize();
+            const float k = 38.f / static_cast<float>(ts.y);   // 38 px tall
+            h.setScale({ k, k });
+            h.setPosition({ 24.f + static_cast<float>(i) * 56.f, 62.f });
+            window.draw(h);
+            continue;
+        }
+        const sf::String ts = sf::String(std::u32string(1, 0x2665));
+        sf::Text t(assets.font, ts, 30);
+        t.setPosition({ 24.f + static_cast<float>(i) * 44.f, 62.f });
+        t.setFillColor(i < left ? sf::Color(255, 90, 110) : sf::Color(70, 80, 100));
+        t.setOutlineThickness(1.5f);
+        t.setOutlineColor(sf::Color(20, 10, 20));
+        window.draw(t);
+    }
 }
 
 void Game::handleQuestionKey(sf::Keyboard::Key key) {
@@ -357,7 +462,8 @@ void Game::drawQuestion() {
     window.draw(veil);
     Ui::frame(window, sf::FloatRect({ QPanelX, QPanelY }, { QPanelW, QPanelH }), true, false, time);
 
-    text(Loc::tr("GATE QUESTION") + "  -  OOP  -  " + Loc::tr("STAGE") + " " + std::to_string(stage + 1), 26, { 640.f, QPanelY + 18.f }, sf::Color(255, 232, 160), true);
+    text(Loc::tr("GATE QUESTION") + "  -  OOP  -  " + Loc::tr("STAGE") + " " + std::to_string(stage + 1) +
+        (stage + 1 >= StageCount ? "   " + std::to_string(finalCorrect + 1) + "/" + std::to_string(FinalQuestions) : std::string()), 26, { 640.f, QPanelY + 18.f }, sf::Color(255, 232, 160), true);
 
     // text of the question: DejaVu (readable for code and Arabic); rightEdge = true draws it ending at pos.x (right-to-left)
     auto raw = [&](const std::string& str, unsigned size, sf::Vector2f pos, sf::Color color, float maxWidth, bool rightEdge) {
@@ -406,9 +512,9 @@ void Game::drawQuestion() {
     if (questionAnswer < 0)
         text("Choose with the mouse or keys 1-4 / Up-Down + Enter", 18, { 640.f, msgY }, sf::Color(150, 185, 215), true);
     else if (questionAnswer == question.correct)
-        text("Correct!  The gate opens  -  click or press Enter", 24, { 640.f, msgY - 4.f }, sf::Color(150, 255, 170), true);
+        text(stage + 1 >= StageCount && finalCorrect + 1 < FinalQuestions ? "Correct!  Next question  -  click or press Enter" : "Correct!  The gate opens  -  click or press Enter", 24, { 640.f, msgY - 4.f }, sf::Color(150, 255, 170), true);
     else
-        text("Wrong answer.  The stage restarts from the beginning  -  click or press Enter", 20, { 640.f, msgY }, sf::Color(255, 150, 160), true);
+        text(stage + 1 >= StageCount ? "Wrong answer.  You lose  -  click or press Enter" : "Wrong answer.  The stage restarts from the beginning  -  click or press Enter", 20, { 640.f, msgY }, sf::Color(255, 150, 160), true);
 }
 
 void Game::showStages() {
@@ -423,8 +529,9 @@ void Game::showStages() {
     fade = 0.6f;
 }
 
-void Game::startStage(int stageIndex) {
+void Game::startStage(int stageIndex, bool intro) {
     stage = stageIndex;
+    finalCorrect = 0;
     const std::string file = "explore" + std::to_string(stageIndex + 1) + ".txt";
     if (!world.load((assets.root / "levels" / file).string()))
         throw std::runtime_error("Cannot load level " + file);
@@ -436,6 +543,7 @@ void Game::startStage(int stageIndex) {
     screen = Screen::Playing;
     updateCamera(0, true);
     fade = 1;
+    if (intro) openMessage(Msg::Intro);
 }
 
 void Game::choose(int item) {
@@ -447,7 +555,7 @@ void Game::choose(int item) {
     }
     else if (screen == Screen::StageSelect) {
         if (item >= StageCount) showMainMenu();
-        else if (item < unlocked) startStage(item);
+        else if (item < unlocked) startStage(item, item == 0);   // stage 1 begins with the story
         else sounds.play(Sfx::Hover);   // still locked
     }
     else if (screen == Screen::Settings) {
@@ -797,97 +905,98 @@ void Game::drawGraphics() {
     text("Up/Down: choose    Left/Right: change    FPS: click the value or type a number    Esc: back", 17, { 640.f, 692.f }, Ui::Hint, true, 1100.f);
 }
 
-// ---- Settings > Sounds: pick one of 3 variants per event (rows 0..10), then volume and back ----
+// ---- Settings > Sounds: two sliders, "Sound effects" and "Volume" (keyboard, or drag the knob / click the bar), and BACK ----
 void Game::showSounds() {
     screen = Screen::SoundSettings;
     sndRow = 0;
+    sndDrag = -1;
     fade = 0.6f;
 }
 
 namespace {
-    constexpr float SndTop = 140.f, SndGap = 38.f;   // sound rows: arrows at x 705 / 970, stone box 733..948
+    const sf::FloatRect SndPanel({ 250.f, 190.f }, { 778.f, 300.f });
+    constexpr float SndRowY[2] = { 255.f, 365.f };   // top of the two slider rows
+    constexpr float BarX = 563.f, BarW = 390.f, BarH = 36.f;   // the slider bar of both rows
+    constexpr float QuietX = 535.f, LoudX = 968.f;               // speaker icons at the two ends of the bar
+    constexpr int SndRows = 3, SndBack = 2;                      // sound effects, volume, BACK
+
+    int valueAt(float x) { return static_cast<int>(std::lround(std::clamp((x - BarX) / BarW, 0.f, 1.f) * 10.f)); }
 }
 
 void Game::handleSoundsKey(sf::Keyboard::Key key) {
     using K = sf::Keyboard::Key;
-    const int rows = Sounds::SfxCount + 2, volumeRow = Sounds::SfxCount;
     if (key == K::Escape) { showSettings(); return; }
-    if (key == K::Up) { sndRow = (sndRow + rows - 1) % rows; sounds.play(Sfx::Hover); }
-    if (key == K::Down) { sndRow = (sndRow + 1) % rows; sounds.play(Sfx::Hover); }
+    if (key == K::Up) { sndRow = (sndRow + SndRows - 1) % SndRows; sounds.play(Sfx::Hover); }
+    if (key == K::Down) { sndRow = (sndRow + 1) % SndRows; sounds.play(Sfx::Hover); }
     const int dir = key == K::Right ? 1 : key == K::Left ? -1 : 0;
-    if (dir != 0) {
-        if (sndRow < volumeRow) sounds.changeVariant(static_cast<Sfx>(sndRow), dir);
-        else if (sndRow == volumeRow) sounds.changeVolume(dir);
+    if (dir != 0 && sndRow != SndBack) {
+        if (sndRow == 0) sounds.changeEffects(dir);
+        else sounds.changeVolume(dir);
     }
     if (key == K::Enter) {
-        if (sndRow < volumeRow) sounds.play(static_cast<Sfx>(sndRow));   // listen again
-        else if (sndRow == volumeRow) sounds.play(Sfx::Select);
-        else { sounds.play(Sfx::Select); showSettings(); }
+        sounds.play(Sfx::Select);
+        if (sndRow == SndBack) showSettings();
     }
 }
 
-// part: 0 = "<" arrow, 1 = the name (click to listen), 2 = ">" arrow, -1 = elsewhere on the row
+// part: 0 = quiet speaker, 1 = the bar, 2 = loud speaker, -1 = elsewhere on the row
 bool Game::soundsHit(sf::Vector2f p, int& row, int& part) const {
-    const int rows = Sounds::SfxCount + 2;
-    if (Ui::BackRect.contains(p)) { row = rows - 1; part = -1; return true; }   // BACK plaque
-    for (int r = 0; r < rows - 1; ++r) {
-        const float y = SndTop + r * SndGap;
-        if (p.y < y - 2.f || p.y > y + 36.f) continue;
+    if (Ui::BackRect.contains(p)) { row = SndBack; part = -1; return true; }
+    for (int r = 0; r < 2; ++r) {
+        const float y = SndRowY[r];
+        if (p.y < y - 14.f || p.y > y + BarH + 14.f) continue;
         row = r;
         part = -1;
-        if (std::fabs(p.x - 705.f) < 26.f) part = 0;
-        else if (std::fabs(p.x - 970.f) < 26.f) part = 2;
-        else if (p.x >= 733.f && p.x <= 948.f) part = 1;
+        if (std::fabs(p.x - QuietX) < 20.f) part = 0;
+        else if (p.x >= BarX - 16.f && p.x <= BarX + BarW + 16.f) part = 1;
+        else if (std::fabs(p.x - LoudX) < 32.f) part = 2;
         return p.x > 270.f && p.x < 1010.f;
     }
     return false;
 }
 
 void Game::handleSoundsMouse(const sf::Event& event) {
-    const int volumeRow = Sounds::SfxCount;
+    auto setValue = [this](int row, int v) { if (row == 0) sounds.setEffects(v); else sounds.setVolume(v); };
     int row = 0, part = -1;
     if (const auto* move = event.getIf<sf::Event::MouseMoved>()) {
-        if (soundsHit(window.mapPixelToCoords(move->position, hud), row, part)) sndRow = row;
+        const sf::Vector2f p = window.mapPixelToCoords(move->position, hud);
+        if (sndDrag >= 0) setValue(sndDrag, valueAt(p.x));   // dragging the knob
+        else if (soundsHit(p, row, part)) sndRow = row;
     }
     if (const auto* click = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (click->button != sf::Mouse::Button::Left) return;
-        if (!soundsHit(window.mapPixelToCoords(click->position, hud), row, part)) return;
+        const sf::Vector2f p = window.mapPixelToCoords(click->position, hud);
+        if (!soundsHit(p, row, part)) return;
         sndRow = row;
-        if (row == volumeRow + 1) { sounds.play(Sfx::Select); showSettings(); return; }
-        if (part < 0) return;
-        const int dir = part == 0 ? -1 : part == 2 ? 1 : 0;
-        if (row < volumeRow) {
-            if (dir != 0) sounds.changeVariant(static_cast<Sfx>(row), dir);
-            else sounds.play(static_cast<Sfx>(row));
+        if (row == SndBack) { sounds.play(Sfx::Select); showSettings(); return; }
+        const int now = row == 0 ? sounds.effects() : sounds.volume();
+        if (part == 1) { sndDrag = row; setValue(row, valueAt(p.x)); }          // click the bar or grab the knob
+        else if (part == 0) setValue(row, now - 1), sounds.play(Sfx::Select);   // quiet speaker: one step down
+        else if (part == 2) setValue(row, now + 1), sounds.play(Sfx::Select);   // loud speaker: one step up
+    }
+    if (const auto* release = event.getIf<sf::Event::MouseButtonReleased>()) {
+        if (release->button == sf::Mouse::Button::Left && sndDrag >= 0) {
+            sndDrag = -1;
+            sounds.play(Sfx::Select);   // let the player hear the new level
         }
-        else if (dir != 0) sounds.changeVolume(dir);
     }
 }
 
 void Game::drawSounds() {
     Ui::title(window, assets, "SOUNDS", 56, 58.f, time);
-    Ui::ornatePanel(window, sf::FloatRect({ 250.f, 112.f }, { 778.f, 470.f }), time);
-    const int rows = Sounds::SfxCount + 2, volumeRow = Sounds::SfxCount;
-    for (int r = 0; r < rows - 1; ++r) {
-        const float y = SndTop + r * SndGap, cy = y + 18.f;
+    Ui::ornatePanel(window, SndPanel, time);
+    static const char* const labels[2] = { "Sound effects", "Volume" };
+    for (int r = 0; r < 2; ++r) {
+        const float y = SndRowY[r], cy = y + BarH / 2.f;
         const bool on = r == sndRow;
-        if (on) Ui::rowGlow(window, 276.f, 718.f, y - 1.f, y + 37.f, time);
-        text(r == volumeRow ? "Volume" : Sounds::label(static_cast<Sfx>(r)), 26, { 290.f, y + 2.f },
-            on ? sf::Color(255, 226, 150) : sf::Color(232, 214, 168), false, 400.f);
-        if (r == volumeRow) {
-            Ui::speaker(window, assets, { 705.f, cy }, false);
-            Ui::slider(window, sf::FloatRect({ 733.f, y }, { 215.f, 36.f }), sounds.volume() / 10.f, on, time);
-            Ui::speaker(window, assets, { 958.f, cy }, true);
-        }
-        else {
-            const std::string name = Loc::tr("Sound") + " " + std::to_string(sounds.variant(static_cast<Sfx>(r)) + 1);
-            Ui::arrowButton(window, { 705.f, cy }, -1, on, time);
-            Ui::valueBox(window, assets, sf::FloatRect({ 733.f, y + 1.f }, { 215.f, 34.f }), name, on);
-            Ui::arrowButton(window, { 970.f, cy }, 1, on, time);
-        }
+        if (on) Ui::rowGlow(window, 276.f, 1002.f, y - 9.f, y + BarH + 9.f, time);
+        text(labels[r], 30, { 296.f, y + 1.f }, on ? sf::Color(255, 226, 150) : sf::Color(232, 214, 168), false, 215.f);
+        Ui::speaker(window, assets, { QuietX, cy }, false);
+        Ui::slider(window, sf::FloatRect({ BarX, y }, { BarW, BarH }), (r == 0 ? sounds.effects() : sounds.volume()) / 10.f, on, time);
+        Ui::speaker(window, assets, { LoudX, cy }, true);
     }
-    Ui::plaque(window, assets, Ui::BackRect, "BACK", sndRow == rows - 1, time);
-    text("Click < > or Left/Right to change (it plays)    Click the name / Enter: listen again    Esc: back", 17,
+    Ui::plaque(window, assets, Ui::BackRect, "BACK", sndRow == SndBack, time);
+    text("Up/Down: choose    Left/Right: change    Drag the knob or click the bar with the mouse    Esc: back", 17,
         { 640.f, 694.f }, sf::Color(220, 236, 255), true, 1150.f);
 }
 
@@ -1021,6 +1130,16 @@ void Game::handleEvents() {
             continue;
         }
 
+        if (screen == Screen::Message) {
+            if (const auto* k = event->getIf<sf::Event::KeyPressed>()) {
+                if (k->code == Kb::Enter || k->code == Kb::Space) confirmMessage();
+            }
+            else if (const auto* c = event->getIf<sf::Event::MouseButtonPressed>()) {
+                if (c->button == sf::Mouse::Button::Left) confirmMessage();
+            }
+            continue;
+        }
+
         if (screen == Screen::Character) {
             if (const auto* k = event->getIf<sf::Event::KeyPressed>()) handleCharacterKey(k->code);
             if (screen == Screen::Character) handleCharacterMouse(*event);
@@ -1129,6 +1248,7 @@ void Game::update(float dt) {
         if (world.evKey) particles.burst(body, sf::Color(255, 215, 110), 40, 220);
         if (world.evDoor) particles.burst(body, sf::Color(255, 190, 120), 50, 260);
         if (!wasDead && world.hero.dead) particles.burst(body, sf::Color(140, 230, 255), 60, 280);
+        if (!wasDead && world.hero.dead && world.deaths >= MaxHearts) { openMessage(Msg::OutOfHearts); break; }   // last heart lost
         if (world.completed) {   // the hero reached the portal: the gate asks an OOP question first
             world.completed = false;
             world.exitLocked = true;
@@ -1263,13 +1383,18 @@ void Game::render() {
         if (flash > 0) { veil.setFillColor(sf::Color(190, 140, 255, alpha(flash))); window.draw(veil); }
         text(Loc::tr("Keys") + "  " + std::to_string(world.keysTaken()) + "/" + std::to_string(world.keys.size()), 24, { 24.f, 18.f },
             sf::Color(255, 228, 150));
-        text(Loc::tr("Falls") + "  " + std::to_string(world.deaths), 20, { 24.f, 52.f }, sf::Color(190, 215, 240));
-        text(Loc::tr("STAGE") + "  " + std::to_string(stage + 1) + "/" + std::to_string(StageCount), 20, { 24.f, 80.f }, sf::Color(190, 215, 240));
+        drawHearts();
+        text(Loc::tr("STAGE") + "  " + std::to_string(stage + 1) + "/" + std::to_string(StageCount), 20, { 24.f, 118.f }, sf::Color(190, 215, 240));
+        if (screen == Screen::Playing && world.keysTaken() < static_cast<int>(world.keys.size()) &&
+            std::fabs(world.hero.x - (world.exit.x + world.exit.w / 2.f)) < 260.f)
+            text(Loc::tr("Collect all the keys to open the portal") + "  " + std::to_string(world.keysTaken()) + "/" + std::to_string(world.keys.size()),
+                24, { 640.f, 130.f }, sf::Color(255, 228, 150), true, 900.f);
         if (world.hero.x < 560)
             text(Loc::tr("Move") + ": " + Controls::keyName(controls.get(Action::Left, 0)) + "/" + Controls::keyName(controls.get(Action::Right, 0)) +
                 "   " + Loc::tr("Run") + ": " + Controls::keyName(controls.get(Action::Run, 0)) + "   " + Loc::tr("Jump") + ": " + Controls::keyName(controls.get(Action::Jump, 0)),
                 20, { 640.f, 90.f }, sf::Color::White, true);
         if (screen == Screen::Question) drawQuestion();
+        if (screen == Screen::Message) drawMessage();
         if (screen == Screen::Paused || screen == Screen::Complete) {
             veil.setFillColor(sf::Color(3, 8, 20, 170));
             window.draw(veil);

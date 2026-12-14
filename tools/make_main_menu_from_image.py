@@ -1,53 +1,41 @@
-"""Builds the main-menu pictures from assets/art/main_menu.png (1672x941).
-  menu_bg.png       the picture with the four button labels erased (the game writes them itself, so they can be translated)
-  menu_bg_mode.png  the same four buttons with icons and labels erased (Play > CONTINUE / MODE A / MODE B / BACK)
-Run from the project root:  python3 tools/make_main_menu_from_image.py   (needs numpy, scipy, Pillow)"""
+"""Builds the main-menu picture  assets/textures/menu_bg.png  (1280x720)  from  assets/art/main_menu.png  (1344x756).
+The four button labels (Play / Characters / Settings / Exit) are erased from the picture, because the game writes them itself
+(so they follow the language). The icons, frames and the title "BELOW THE LIGHTS" stay in the picture.
+Run from the project root:  python3 tools/make_main_menu_from_image.py   (needs numpy, Pillow)
+The four buttons are at these places of the 1280x720 screen (used in src/Game.cpp, MenuButtons):
+  Play 512,336  Characters 512,414  Settings 512,492  Exit 512,571   (each 257 x 65)"""
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "art" / "main_menu.png"
-OUT = ROOT / "assets" / "textures"
+OUT = ROOT / "assets" / "textures" / "menu_bg.png"
 
-# label areas inside the four buttons, in picture pixels (y0, y1); the icon sits left of x = 772
-LABELS = [(322, 402), (442, 498), (550, 610), (657, 712)]
-LABEL_X = (772, 996)
-# icon + label areas (a little taller, so no trace of the icons stays)
-ICONS_AND_LABELS = [(316, 408), (436, 504), (544, 614), (650, 718)]
-ICON_X = 690
+# label areas inside the four buttons, in picture pixels: (y0, y1, x0, x1)  (the exit icon reaches x = 626, "Characters" ends near x = 762)
+LABELS = [(367, 412, 628, 752), (448, 490, 628, 772), (535, 574, 628, 752), (618, 651, 633, 752)]
 
-def fill_between(a, x0, x1, y0, y1, left, right, feather=0):
-    """Replaces a[y0:y1, x0:x1] by a horizontal blend between the pixel column `left` and the pixel column `right`."""
-    L = a[y0:y1, left - 2:left + 1].mean(axis=1)
-    R = a[y0:y1, right:right + 3].mean(axis=1)
-    t = np.linspace(0, 1, x1 - x0)[None, :, None]
+def fill_between(a, y0, y1, X0, X1, feather=5):
+    """Replaces a[y0:y1, X0:X1] with a horizontal blend between the pixels left and right of it (the button is smooth there)."""
+    L = a[y0:y1, X0 - 4:X0 - 1].mean(axis=1)
+    R = a[y0:y1, X1 + 1:X1 + 4].mean(axis=1)
+    t = np.linspace(0, 1, X1 - X0)[None, :, None]
     new = L[:, None, :] * (1 - t) + R[:, None, :] * t
-    if feather:
-        m = np.ones((y1 - y0, x1 - x0), np.float32)
-        ramp = np.linspace(0, 1, feather)
-        m[:feather] *= ramp[:, None]; m[-feather:] *= ramp[::-1][:, None]
-        m = m[..., None]
-        new = new * m + a[y0:y1, x0:x1] * (1 - m)
-    a[y0:y1, x0:x1] = new
+    m = np.ones((y1 - y0, X1 - X0), np.float32)
+    ramp = np.linspace(0, 1, feather)
+    m[:feather] *= ramp[:, None]; m[-feather:] *= ramp[::-1][:, None]
+    m = m[..., None]
+    a[y0:y1, X0:X1] = new * m + a[y0:y1, X0:X1] * (1 - m)
 
 def main():
     src = Image.open(SRC).convert("RGB")
-    assert src.size == (1672, 941), src.size
+    assert src.size == (1344, 756), src.size
     a = np.asarray(src).astype(np.float32)
-
-    full = a.copy()
-    for y0, y1 in LABELS:
-        fill_between(full, LABEL_X[0], LABEL_X[1], y0, y1, LABEL_X[0] - 6, LABEL_X[1] + 2, feather=6)
-
-    mode = a.copy()
-    for y0, y1 in ICONS_AND_LABELS:
-        fill_between(mode, ICON_X, LABEL_X[1], y0, y1, ICON_X - 6, LABEL_X[1] + 2, feather=8)
-
-    for name, arr in (("menu_bg", full), ("menu_bg_mode", mode)):
-        im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").resize((1280, 720), Image.LANCZOS)
-        im.save(OUT / f"{name}.png", optimize=True)
-    print("done")
+    for y0, y1, x0, x1 in LABELS:
+        fill_between(a, y0, y1, x0, x1)
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").resize((1280, 720), Image.LANCZOS)
+    im.save(OUT, optimize=True)
+    print("saved", OUT)
 
 if __name__ == "__main__":
     main()

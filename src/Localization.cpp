@@ -48,6 +48,24 @@ namespace Loc {
             { "Wrong answer.  The stage restarts from the beginning  -  click or press Enter",{ "Mauvaise réponse.  Le niveau recommence depuis le début  -  clic ou Entrée", "إجابة خاطئة.  ستُعاد المرحلة من البداية  -  اضغط أو Enter" } },
             { "Choose with the mouse or keys 1-4 / Up-Down + Enter",{ "Souris ou touches 1-4 / Haut-Bas + Entrée", "بالفأرة أو المفاتيح 1-4 / أعلى-أسفل + Enter" } },
             { "SELECT STAGE",{ "CHOISIR LE NIVEAU", "اختر المرحلة" } },
+            { "NO HEARTS LEFT",{ "PLUS DE CŒURS", "لا قلوب متبقية" } },
+            { "YOU WIN!",{ "VOUS AVEZ GAGNÉ !", "لقد فزت!" } },
+            { "YOU LOSE",{ "VOUS AVEZ PERDU", "لقد خسرت" } },
+            { "Click or press Enter to continue",{ "Clic ou Entrée pour continuer", "انقر أو اضغط Enter للمتابعة" } },
+            { "Collect all the keys to open the portal",{ "Prenez toutes les clés pour ouvrir le portail", "اجمع كل المفاتيح لفتح البوابة" } },
+            { "Correct!  Next question  -  click or press Enter",{ "Correct !  Question suivante  -  clic ou Entrée", "إجابة صحيحة!  السؤال التالي  -  اضغط أو Enter" } },
+            { "Wrong answer.  You lose  -  click or press Enter",{ "Mauvaise réponse.  Vous perdez  -  clic ou Entrée", "إجابة خاطئة.  لقد خسرت  -  اضغط أو Enter" } },
+            { "You are trapped in an underground world, Below the Light.\nTo get out you must go through several stages: collect keys, open doors and answer questions.\nYou have 3 hearts in every stage: each fall costs one heart.\nGood luck!",
+              { "Vous êtes prisonnier d'un monde souterrain, Below the Light.\nPour en sortir, vous devez traverser plusieurs niveaux : ramasser des clés, ouvrir des portes et répondre à des questions.\nVous avez 3 cœurs par niveau : chaque chute coûte un cœur.\nBonne chance !",
+                "أنت محبوس داخل عالم تحت الأرض، Below the Light.\nللخروج منه يجب أن تعبر عدة مراحل: جمع المفاتيح، وفتح الأبواب، والإجابة على الأسئلة.\nلديك 3 قلوب في كل مرحلة: كل سقطة تنقص قلباً.\nبالتوفيق!" } },
+            { "You fell 3 times.\nThe stage starts again from the beginning.",
+              { "Vous êtes tombé 3 fois.\nLe niveau recommence depuis le début.", "سقطت 3 مرات.\nستُعاد المرحلة من البداية." } },
+            { "You answered all three final questions.\nYou are free: you leave the underground world and see the light again.",
+              { "Vous avez répondu aux trois questions finales.\nVous êtes libre : vous quittez le monde souterrain et revoyez la lumière.",
+                "أجبت على الأسئلة الثلاثة الأخيرة.\nلقد أصبحت حراً: تخرج من العالم تحت الأرض وترى النور من جديد." } },
+            { "You failed the final gate.\nYou must start again from stage 1, and stages 2 to 5 are locked again.",
+              { "Vous avez échoué à la porte finale.\nVous recommencez au niveau 1, et les niveaux 2 à 5 sont de nouveau verrouillés.",
+                "فشلت عند البوابة الأخيرة.\nستبدأ من المرحلة 1 من جديد، وتُقفل المراحل من 2 إلى 5 مرة أخرى." } },
             { "Click or press Enter to choose",{ "Clic ou Entrée pour choisir", "انقر أو اضغط Enter للاختيار" } },
             { "STAGE COMPLETE",{ "NIVEAU TERMINÉ", "اكتملت المرحلة" } },
             { "Click or press Enter: main menu",{ "Clic ou Entrée : menu principal", "انقر أو اضغط Enter: القائمة الرئيسية" } },
@@ -74,6 +92,7 @@ namespace Loc {
             { "Fall / death",{ "Chute / mort", "السقوط / الموت" } },
             { "Checkpoint",{ "Point de contrôle", "نقطة الحفظ" } },
             { "Stage complete",{ "Niveau terminé", "اكتمال المرحلة" } },
+            { "Sound effects",{ "Effets sonores", "المؤثرات الصوتية" } },
             { "Volume",{ "Volume", "الصوت" } },
             { "Sound",{ "Son", "صوت" } },
             { "Click < > or Left/Right to change (it plays)    Click the name / Enter: listen again    Esc: back",{ "Cliquez sur < > ou gauche/droite pour changer (le son joue)    Clic sur le nom / Entrée : réécouter    Échap : retour", "انقر < > أو يمين/يسار للتغيير (يتم تشغيله)    انقر الاسم / Enter: إعادة الاستماع    Esc: رجوع" } },
@@ -236,7 +255,7 @@ namespace Loc {
         std::u32string text = utf8ToUtf32(utf8);
         bool arabic = false;
         for (char32_t c : text) arabic = arabic || isArabic(c);
-        if (arabic) text = reorder(shape(text));
+        if (arabic) text = shape(text);   // letters joined, line not reversed (the mode chosen after testing in the game)
         return sf::String(text);
     }
 }  // namespace Loc

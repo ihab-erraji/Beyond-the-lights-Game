@@ -1,6 +1,5 @@
-# Questions de la porte (POO) - traduction française de questions.txt.
-# Même ordre, même nombre de questions et mêmes positions des réponses que dans questions.txt (c'est ce fichier-là qui fait foi).
-# Format : Q: question   A: mauvaise réponse   A*: bonne réponse   (ligne vide entre les questions). \n = nouvelle ligne.
+# Gate questions - French. Same questions, same order and same answers as questions.txt.
+# Format: Q: question   A: wrong answer   A*: right answer   (blank line between questions)
 
 Q: Quel principe de la POO consiste à cacher l'état interne d'un objet et à ne l'exposer que par une interface publique contrôlée ?
 A: Polymorphisme
@@ -8,13 +7,13 @@ A: Héritage
 A*: Encapsulation
 A: Composition
 
-Q: Quelle affirmation sur la REDÉFINITION (overriding) d'une méthode est vraie ?
+Q: Quelle affirmation sur la REDÉFINITION (override) d'une méthode est vraie ?
 A: Plusieurs méthodes d'une même classe portent le même nom mais ont des paramètres différents
-A*: Une sous-classe fournit sa propre implémentation d'une méthode ayant la même signature que celle de sa classe mère
+A*: Une sous-classe fournit sa propre implémentation d'une méthode ayant la même signature que celle de son parent
 A: Elle est toujours résolue à la compilation
-A: Elle crée une nouvelle méthode que la classe mère ne peut pas voir
+A: Elle crée une nouvelle méthode que la classe parente ne voit pas
 
-Q: En C++, que faut-il pour qu'un appel de méthode via un pointeur de classe de base exécute la version de la classe dérivée ?
+Q: En C++, que faut-il pour qu'un appel via un pointeur de classe de base exécute la version de la classe dérivée ?
 A: La méthode doit être static dans la classe de base
 A: La méthode doit être private dans la classe de base
 A*: La méthode doit être déclarée virtual dans la classe de base
@@ -24,7 +23,7 @@ Q: Quelle est la sortie ?\nstruct A { virtual void f() { cout << "A"; } };\nstru
 A: A
 A*: B
 A: AB
-A: Il ne compile pas
+A: Ça ne compile pas
 
 Q: Quelle est la sortie ?\nstruct A { void f() { cout << "A"; } };\nstruct B : A { void f() { cout << "B"; } };\nA* p = new B();\np->f();
 A*: A
@@ -48,9 +47,9 @@ Q: Une classe contient au moins une fonction virtuelle pure (virtual void f() = 
 A: La classe ne peut avoir aucun attribut
 A: La fonction f ne peut jamais être définie
 A*: La classe est abstraite et ne peut pas être instanciée directement
-A: Toutes les classes dérivées deviennent abstraites automatiquement
+A: Toutes les classes dérivées deviennent automatiquement abstraites
 
-Q: Une Voiture possède un Moteur qui est créé avec la voiture et détruit avec elle. De quelle relation s'agit-il ?
+Q: Une Car possède un Engine créé avec elle et détruit avec elle. De quelle relation s'agit-il ?
 A: Héritage
 A: Association simple
 A*: Composition
@@ -65,13 +64,13 @@ A: Est-un = surcharge, a-un = redéfinition
 Q: Qu'est-ce que le « object slicing » (découpage d'objet) en C++ ?
 A: Diviser un gros objet en plusieurs threads
 A: Supprimer seulement une partie d'un tableau d'objets
-A*: Copier un objet dérivé dans un objet de la classe de base par valeur, en perdant la partie dérivée
+A*: Copier par valeur un objet dérivé dans un objet de la classe de base en perdant la partie dérivée
 A: Cacher les membres privés aux classes dérivées
 
 Q: Le principe de substitution de Liskov dit que :
 A: Une classe ne doit avoir qu'une seule raison de changer
 A: Les classes doivent être ouvertes à la modification et fermées à l'extension
-A*: Les objets d'une sous-classe doivent pouvoir être utilisés partout où la classe de base est attendue sans casser la correction du programme
+A*: Les objets d'une sous-classe doivent pouvoir être utilisés partout où la classe de base est attendue sans casser la correction
 A: Les modules de haut niveau doivent dépendre de classes concrètes
 
 Q: Le principe ouvert/fermé dit que les entités logicielles doivent être :
@@ -80,19 +79,19 @@ A*: Ouvertes à l'extension, fermées à la modification
 A: Ouvertes à l'héritage, fermées à la composition
 A: Ouvertes à tous les utilisateurs, fermées au compilateur
 
-Q: Lequel de ces éléments est résolu à la COMPILATION ?
+Q: Laquelle de ces opérations est résolue à la COMPILATION ?
 A: La redéfinition d'une méthode virtuelle appelée via un pointeur de base
 A*: Le choix entre des méthodes surchargées selon le type des arguments
 A: L'appel d'une méthode via une vtable
 A: Le dynamic_cast d'un pointeur de base
 
 Q: Qu'est-ce que le « problème du diamant » ?
-A: Deux objets de la même classe qui partagent une seule adresse mémoire
+A: Deux objets de la même classe partageant une même adresse mémoire
 A*: Une ambiguïté quand une classe hérite de deux classes qui héritent toutes deux de la même base
 A: Une classe qui possède quatre constructeurs
-A: Une fonction virtuelle qui n'est jamais redéfinie
+A: Une fonction virtuelle jamais redéfinie
 
-Q: Quel niveau d'accès permet d'utiliser un membre dans sa propre classe et dans les classes dérivées, mais pas depuis du code sans lien ?
+Q: Quel niveau d'accès permet d'utiliser un membre dans sa propre classe et dans les classes dérivées, mais pas depuis du code sans rapport ?
 A: private
 A*: protected
 A: public
@@ -102,7 +101,7 @@ Q: Un attribut static d'une classe est :
 A: Créé séparément pour chaque objet
 A: Constant par définition
 A*: Partagé par tous les objets de la classe
-A: Accessible seulement dans les constructeurs
+A: Accessible uniquement dans les constructeurs
 
 Q: En Java, que signifie déclarer une classe final ?
 A: Ses objets ne peuvent pas être modifiés
@@ -111,8 +110,8 @@ A*: Elle ne peut pas être étendue par une sous-classe
 A: Elle n'a pas de constructeur
 
 Q: En Java, quelle affirmation est correcte ?
-A: Une classe peut étendre plusieurs classes mais implémenter une seule interface
-A*: Une classe peut étendre une seule classe mais implémenter plusieurs interfaces
+A: Une classe peut étendre plusieurs classes mais n'implémenter qu'une seule interface
+A*: Une classe ne peut étendre qu'une seule classe mais peut implémenter plusieurs interfaces
 A: Une classe ne peut ni étendre ni implémenter quoi que ce soit
 A: Les interfaces peuvent avoir des constructeurs d'instance
 
@@ -122,11 +121,11 @@ A: Quand un objet est passé par référence
 A*: Quand un objet est passé par valeur à une fonction
 A: Quand un destructeur se termine
 
-Q: À quoi le pointeur « this » fait-il référence dans une fonction membre non statique ?
-A: À la classe de base de l'objet
-A: Au premier objet jamais créé
-A*: À l'objet sur lequel la fonction a été appelée
-A: À la classe elle-même, pas à un objet
+Q: Que désigne le pointeur « this » dans une fonction membre non statique ?
+A: La classe de base de l'objet
+A: Le premier objet jamais créé
+A*: L'objet sur lequel la fonction a été appelée
+A: La classe elle-même, pas un objet
 
 Q: Quelle phrase décrit le mieux l'abstraction ?
 A: Regrouper données et méthodes dans une seule unité
@@ -137,7 +136,7 @@ A: Utiliser un même nom pour plusieurs méthodes
 Q: Quelle affirmation sur les constructeurs est correcte ?
 A: Ils doivent retourner void
 A: On peut les appeler explicitement comme des méthodes normales sur un objet existant
-A*: Ils ont le même nom que la classe et n'ont pas de type de retour
+A*: Ils portent le même nom que la classe et n'ont pas de type de retour
 A: Une classe ne peut avoir qu'un seul constructeur
 
 Q: En C++, les appels de fonctions virtuelles sont généralement implémentés avec :
@@ -147,18 +146,18 @@ A: Une copie de la fonction dans chaque objet
 A: Un compilateur à l'exécution
 
 Q: Lequel n'est PAS un avantage typique de l'encapsulation ?
-A: L'intérieur de la classe peut changer sans casser ses utilisateurs
-A: Les états invalides peuvent être évités en validant les changements dans les setters
+A: On peut changer l'intérieur de la classe sans casser ses utilisateurs
+A: On peut empêcher les états invalides en validant les modifications dans les setters
 A*: N'importe quelle partie du programme peut modifier directement les champs de l'objet
 A: L'interface publique reste petite et claire
 
-Q: En Java, quel mot-clé utilise-t-on dans le constructeur d'une sous-classe pour appeler le constructeur de la classe mère ?
+Q: En Java, quel mot-clé sert, dans le constructeur d'une sous-classe, à appeler le constructeur de la classe parente ?
 A*: super
 A: this
 A: parent
 A: base
 
-Q: En Python, quelle méthode spéciale est appelée automatiquement pour initialiser une nouvelle instance d'une classe ?
+Q: En Python, quelle méthode spéciale est appelée automatiquement pour initialiser une nouvelle instance ?
 A: __create__
 A*: __init__
 A: __start__
@@ -176,19 +175,19 @@ A*: Singleton
 A: Decorator
 A: Observer
 
-Q: Quel est l'objectif principal du patron Observer ?
+Q: Quel est le but principal du patron Observer ?
 A: Créer des objets sans exposer la logique de création
 A: Convertir une interface en une autre
 A*: Notifier automatiquement les objets dépendants quand un autre objet change d'état
 A: Ajouter un comportement à un objet en l'enveloppant
 
 Q: Que fait le patron Factory Method ?
-A: Garantit une seule instance d'une classe
-A*: Définit une interface pour créer un objet mais laisse les sous-classes décider quelle classe instancier
-A: Permet à un objet de changer de comportement quand son état change
-A: Copie un objet en le clonant
+A: Garantit une instance unique d'une classe
+A*: Définit une interface pour créer un objet mais laisse les sous-classes choisir la classe à instancier
+A: Laisse un objet changer de comportement quand son état change
+A: Copie un objet par clonage
 
-Q: Dans un diagramme de classes UML, une flèche à pointe triangulaire vide représente :
+Q: Dans un diagramme de classes UML, une flèche à pointe triangulaire creuse représente :
 A: La composition
 A: La dépendance
 A*: L'héritage (généralisation)
@@ -197,32 +196,32 @@ A: L'agrégation
 Q: Dans un diagramme de classes UML, une ligne terminée par un losange PLEIN représente :
 A: L'héritage
 A*: La composition
-A: L'implémentation d'une interface
+A: L'implémentation d'interface
 A: La dépendance
 
 Q: Quelle caractéristique appartient à une classe abstraite Java mais PAS à une interface ?
 A: Elle peut déclarer des méthodes abstraites
 A: Elle peut servir de type de référence
 A: Elle peut contenir des constantes (champs static final)
-A*: Elle peut avoir des champs d'instance qui conservent un état, et des constructeurs
+A*: Elle peut avoir des champs d'instance qui stockent un état, et des constructeurs
 
-Q: La « règle des trois » en C++ dit que si une classe a besoin d'un(e) ... personnalisé(e)
+Q: La « règle de trois » en C++ dit que si une classe a besoin d'un ... personnalisé
 A: constructeur, setter ou getter, elle a besoin des trois
 A*: destructeur, constructeur de copie ou opérateur d'affectation par copie, elle a probablement besoin des trois
 A: fonction virtuelle, template ou friend, elle a besoin des trois
 A: constructeur par défaut, constructeur de déplacement ou swap, elle a besoin des trois
 
-Q: En C++, que signifie le const à la fin de la déclaration d'une fonction membre ?   void f() const;
+Q: En C++, que signifie const à la fin de la déclaration d'une fonction membre ?   void f() const;
 A: La fonction retourne une valeur constante
 A: La fonction ne peut être appelée que sur des objets temporaires
-A*: La fonction s'engage à ne pas modifier les attributs (non mutable) de l'objet
+A*: La fonction promet de ne pas modifier les attributs (non mutable) de l'objet
 A: La fonction ne peut pas être redéfinie
 
-Q: Quel est l'effet du mot-clé explicit sur un constructeur C++ à un seul paramètre ?
-A: Il fait s'exécuter le constructeur plus vite
+Q: Quel est l'effet du mot-clé explicit sur un constructeur C++ à un paramètre ?
+A: Il rend le constructeur plus rapide
 A*: Il empêche le compilateur de l'utiliser pour des conversions implicites
-A: Il rend le constructeur private
-A: Il force le constructeur à être virtual
+A: Il rend le constructeur privé
+A: Il force le constructeur à être virtuel
 
 Q: Qu'est-ce qu'une fonction friend en C++ ?
 A: Une fonction membre toujours virtuelle
@@ -230,21 +229,21 @@ A*: Une fonction non membre autorisée à accéder aux membres privés et proté
 A: Une fonction héritée par toutes les classes dérivées
 A: Une fonction qui ne peut appeler que des membres publics
 
-Q: Lequel de ces exemples illustre le polymorphisme STATIQUE (à la compilation) en C++ ?
+Q: Lequel est un exemple de polymorphisme STATIQUE (à la compilation) en C++ ?
 A: Appeler une fonction virtuelle via un pointeur de classe de base
 A: Utiliser dynamic_cast sur un pointeur de base
 A*: Appeler un template de fonction avec différents types
 A: Supprimer un objet dérivé via un pointeur de base
 
-Q: En Java, une sous-classe redéfinit une méthode public de sa classe mère en la déclarant protected. Que se passe-t-il ?
-A: Ça marche, et la méthode devient protected pour tout le monde
-A: Ça marche, mais seul un avertissement s'affiche
+Q: En Java, une sous-classe redéfinit une méthode public de son parent et la déclare protected. Que se passe-t-il ?
+A: Ça fonctionne, et la méthode devient protected pour tout le monde
+A: Ça fonctionne, mais seul un avertissement s'affiche
 A*: Erreur de compilation : une méthode redéfinie ne peut pas réduire la visibilité
-A: Ça ne marche que si la classe mère est abstraite
+A: Ça ne fonctionne que si la classe parente est abstraite
 
-Q: En Java, une sous-classe déclare une méthode static avec la même signature qu'une méthode static de sa classe mère. C'est :
+Q: En Java, une sous-classe déclare une méthode static de même signature qu'une méthode static de son parent. C'est :
 A: Une redéfinition avec liaison dynamique
-A*: Du masquage de méthode : l'appel est résolu par le type déclaré, pas par l'objet réel
+A*: Du masquage de méthode : l'appel est résolu selon le type déclaré, pas selon l'objet réel
 A: De la surcharge
 A: Une erreur de compilation
 
@@ -254,37 +253,37 @@ A*: Une classe reçoit de l'extérieur les objets dont elle dépend au lieu de l
 A: Une classe hérite de toutes les méthodes de ses dépendances
 A: Une classe cache ses dépendances avec des membres privés
 
-Q: Le principe de responsabilité unique (Single Responsibility) affirme que :
+Q: Le principe de responsabilité unique (SRP) affirme que :
 A*: Une classe ne doit avoir qu'une seule raison de changer
 A: Une classe ne doit avoir qu'une seule méthode
 A: Une classe ne doit avoir qu'une seule instance
 A: Une classe ne doit hériter que d'un seul parent
 
-Q: Le principe d'inversion des dépendances (Dependency Inversion) affirme que :
+Q: Le principe d'inversion des dépendances (DIP) affirme que :
 A: Les modules de bas niveau doivent contrôler les modules de haut niveau
 A*: Les modules de haut niveau doivent dépendre d'abstractions, pas d'implémentations concrètes
-A: Chaque classe doit dépendre d'autant de classes que possible
+A: Chaque classe doit dépendre d'un maximum de classes
 A: Les dépendances doivent toujours être créées avec l'opérateur new
 
-Q: Le principe de ségrégation des interfaces (Interface Segregation) affirme que :
+Q: Le principe de ségrégation des interfaces (ISP) affirme que :
 A: Chaque classe doit implémenter toutes les interfaces du système
 A: Les interfaces doivent être aussi grandes que possible pour éviter la duplication
 A*: Les clients ne doivent pas être forcés de dépendre de méthodes qu'ils n'utilisent pas
 A: Une interface ne doit contenir qu'une seule méthode et aucune constante
 
-Q: Lequel de ces exemples illustre le polymorphisme à l'EXÉCUTION ?
-A: Deux méthodes de même nom et de paramètres différents
+Q: Lequel est un exemple de polymorphisme à l'EXÉCUTION ?
+A: Deux méthodes de même nom avec des paramètres différents
 A*: Appeler une méthode redéfinie via une référence du type parent
 A: Utiliser l'opérateur + sur des entiers et sur des doubles
 A: Déclarer une constante dans une interface
 
-Q: Qu'utilise Python pour décider de l'ordre de recherche des classes mères en héritage multiple ?
+Q: Qu'utilise Python pour décider dans quel ordre les classes parentes sont parcourues en héritage multiple ?
 A: L'ordre alphabétique des noms de classes
 A: Un ordre aléatoire choisi au démarrage
 A*: L'ordre de résolution des méthodes (MRO), calculé par linéarisation C3
-A: Seulement la dernière classe mère listée
+A: Seulement la dernière classe parente listée
 
-Q: En Python, un attribut nommé __secret défini dans la classe Foo est renommé en interne :
+Q: En Python, un attribut nommé __secret défini dans la classe Foo est renommé en interne en :
 A: Foo.__secret
 A: _secret__Foo
 A*: _Foo__secret
@@ -296,17 +295,17 @@ A: Oui, mais seulement si les deux classes sont abstraites
 A*: Non, mais une classe peut implémenter plusieurs interfaces
 A: Non, et une classe ne peut implémenter aucune interface
 
-Q: En Java, un objet devient éligible au ramasse-miettes (garbage collector) quand :
+Q: En Java, un objet devient éligible au ramasse-miettes (garbage collection) quand :
 A: Son constructeur se termine
-A: La méthode qui l'a créé se termine, quoi qu'il arrive à ses références
+A: La méthode qui l'a créé retourne, quoi qu'il arrive à ses références
 A*: Il n'est plus accessible par aucune référence vivante
-A: Le mot-clé delete est utilisé sur lui
+A: Le mot-clé delete est utilisé dessus
 
-Q: En Java, pour deux objets différents a et b, quelle est la différence entre a == b et a.equals(b) quand equals est correctement redéfinie ?
+Q: En Java, pour deux objets différents a et b, quelle différence y a-t-il entre a == b et a.equals(b) quand equals est correctement redéfinie ?
 A: Il n'y a aucune différence
 A*: == compare les références (même objet ?), equals compare le contenu logique
 A: == compare le contenu, equals compare les références
-A: == ne marche que pour les types primitifs, equals que pour les tableaux
+A: == ne fonctionne que pour les types primitifs, equals que pour les tableaux
 
 Q: En Java, quand on redéfinit equals(Object), on doit aussi redéfinir :
 A: toString()
@@ -317,23 +316,23 @@ A: clone()
 Q: Quelle est la propriété principale de std::unique_ptr en C++ ?
 A: La propriété est partagée entre plusieurs pointeurs grâce à un compteur
 A*: Il possède l'objet de façon exclusive : il ne peut pas être copié, seulement déplacé
-A: Il ne supprime jamais l'objet qu'il pointe
+A: Il ne supprime jamais l'objet pointé
 A: Il ne peut pointer que vers des tableaux
 
-Q: Que se passe-t-il avec std::shared_ptr quand le dernier shared_ptr qui possède un objet est détruit ?
+Q: Que se passe-t-il avec std::shared_ptr quand le dernier shared_ptr propriétaire d'un objet est détruit ?
 A: Rien, l'objet reste en mémoire
 A: Le programme se termine
 A*: L'objet est détruit (le compteur de références atteint zéro)
 A: L'objet est copié vers un nouveau propriétaire
 
-Q: Un tableau a été alloué avec  int* p = new int[10];  Comment doit-il être libéré en C++ ?
+Q: Un tableau a été alloué avec  int* p = new int[10];  Comment doit-on le libérer en C++ ?
 A: delete p;
 A*: delete[] p;
 A: free(p);
 A: p = nullptr;
 
-Q: Quelle est l'idée principale de la sémantique de déplacement (move semantics) en C++11 ?
-A: Déplacer un objet vers une autre adresse mémoire sans le changer
+Q: Quelle est l'idée principale de la sémantique de déplacement (move) en C++11 ?
+A: Déplacer un objet à une autre adresse mémoire sans le modifier
 A*: Transférer les ressources d'un objet temporaire (rvalue) au lieu de les copier
 A: Rendre tous les objets immuables
 A: Interdire l'utilisation des pointeurs
@@ -342,7 +341,7 @@ Q: Quelle est la sortie ?\nclass A { public: A(int x) { cout << "A" << x; } };\n
 A: B5A
 A: BA5
 A*: A5B
-A: Il ne compile pas
+A: Ça ne compile pas
 
 Q: Quelle est la sortie (C++) ?\nstruct Base { Base() { init(); } virtual void init() { cout << "Base"; } };\nstruct Derived : Base { void init() override { cout << "Derived"; } };\nint main() { Derived d; }
 A*: Base
@@ -352,7 +351,7 @@ A: Comportement indéfini
 
 Q: Quelle affirmation sur les classes abstraites en Java est correcte ?
 A: Elles ne peuvent pas avoir de constructeurs
-A: Elles peuvent être instanciées avec new si elles ont au moins un corps de méthode
+A: Elles peuvent être instanciées avec new si elles ont au moins une méthode avec corps
 A*: Elles peuvent avoir des constructeurs, appelés par les constructeurs des sous-classes
 A: Elles ne peuvent contenir aucune méthode concrète
 
@@ -364,15 +363,15 @@ A: Forte cohésion et fort couplage
 
 Q: Qu'est-ce que la délégation en POO ?
 A: Un objet hérite de tous les membres privés d'un autre objet
-A*: Un objet traite une demande en la transmettant à un autre objet (auxiliaire)
-A: Une classe est divisée en plusieurs threads
+A*: Un objet traite une requête en la transmettant à un autre objet (auxiliaire)
+A: Une classe est répartie sur plusieurs threads
 A: Une méthode s'appelle elle-même
 
-Q: Quelle paire de déclarations n'est PAS une surcharge valide dans la même classe (Java ou C++) ?
-A: int f(int x);   et   int f(double x);
-A: void f(int x);   et   void f(int x, int y);
-A*: int f(int x);   et   double f(int x);
-A: void f(int x);   et   void f(char x);
+Q: Quelle paire de déclarations N'EST PAS une surcharge valide dans la même classe (Java ou C++) ?
+A: int f(int x);   and   int f(double x);
+A: void f(int x);   and   void f(int x, int y);
+A*: int f(int x);   and   double f(int x);
+A: void f(int x);   and   void f(char x);
 
 Q: En C++, quand le compilateur génère-t-il un constructeur par défaut pour une classe ?
 A: Toujours, même si d'autres constructeurs sont déclarés
@@ -381,36 +380,36 @@ A: Seulement si la classe n'a aucun attribut
 A: Seulement si la classe est abstraite
 
 Q: En Java, que signifie déclarer une MÉTHODE final ?
-A: Elle ne peut pas être appelée plus d'une fois
+A: Elle ne peut être appelée qu'une seule fois
 A: Elle doit être static
 A*: Elle ne peut pas être redéfinie dans les sous-classes
-A: Elle ne peut pas lever d'exceptions
+A: Elle ne peut pas lancer d'exceptions
 
 Q: En Java, une variable de type référence est déclarée final (final List<String> names = new ArrayList<>();). Qu'est-ce qui est vrai ?
 A: La liste ne peut jamais être modifiée
 A*: La variable ne peut pas être réaffectée à une autre liste, mais le contenu de la liste peut changer
-A: La liste ne peut être que lue, jamais écrite
+A: La liste ne peut qu'être lue, jamais écrite
 A: Le code ne compile pas
 
 Q: En C++, que permet le mot-clé mutable ?
-A*: Modifier un membre même dans une fonction membre const
+A*: Qu'un membre soit modifié même dans une fonction membre const
 A: Qu'une classe soit modifiée à l'exécution par d'autres classes
 A: Qu'un pointeur change de type
 A: Qu'une fonction soit redéfinie plus tard
 
 Q: Quelle conception rend une classe Java immuable ?
 A: Des champs publics et des setters qui valident leurs entrées
-A*: Des champs private final, aucun setter, et aucun moyen de modifier l'état après la construction
+A*: Des champs private final, pas de setters, et aucun moyen de modifier l'état après la construction
 A: Rendre la classe abstraite
 A: Utiliser des champs static pour toutes ses données
 
 Q: Dans un diagramme UML, que signifie la multiplicité 1..* à l'extrémité d'une association ?
 A: Exactement zéro ou un
 A: Exactement un
-A*: Un ou plusieurs
-A: Un nombre quelconque d'objets, y compris aucun
+A*: Un ou plus
+A: N'importe quel nombre d'objets, y compris aucun
 
-Q: Pourquoi « préférer la composition à l'héritage » est-il un conseil de conception courant ?
+Q: Pourquoi « favoriser la composition plutôt que l'héritage » est-il un conseil de conception courant ?
 A: Parce que l'héritage n'est pas supporté par les langages modernes
 A: Parce que la composition est toujours plus rapide
 A*: Parce que l'héritage couple fortement la sous-classe à l'implémentation du parent, alors que la composition est plus flexible
@@ -418,7 +417,7 @@ A: Parce que la composition supprime le besoin d'interfaces
 
 Q: Qu'est-ce que le duck typing en Python ?
 A: Déclarer explicitement le type de chaque variable
-A*: Le comportement d'un objet est jugé d'après les méthodes qu'il possède, pas d'après sa classe déclarée
+A*: Le comportement d'un objet est jugé d'après ses méthodes, pas d'après sa classe déclarée
 A: Une façon de convertir une chaîne en nombre
 A: Un outil qui vérifie les types à la compilation
 
@@ -431,28 +430,28 @@ A*: Builder
 Q: Que fait le patron Adapter ?
 A: Garantit qu'un seul objet existe
 A*: Convertit l'interface d'une classe en une autre interface attendue par les clients
-A: Permet à plusieurs objets d'observer un sujet
+A: Permet à de nombreux objets d'observer un seul sujet
 A: Définit le squelette d'un algorithme dans une classe de base
 
 Q: Que fait le patron Strategy ?
 A: Crée une famille d'objets liés sans nommer leurs classes
-A*: Encapsule des algorithmes interchangeables derrière une interface commune pour pouvoir en choisir un à l'exécution
+A*: Encapsule des algorithmes interchangeables derrière une interface commune pour en choisir un à l'exécution
 A: Fournit une interface simplifiée à un sous-système complexe
 A: Garantit qu'un objet n'est créé qu'une seule fois
 
 Q: Que fait le patron Decorator ?
 A: Il copie un objet et ses champs
-A*: Il ajoute dynamiquement des responsabilités à un objet en l'enveloppant dans un autre objet ayant la même interface
+A*: Il ajoute dynamiquement des responsabilités à un objet en l'enveloppant dans un autre objet de même interface
 A: Il cache la création des objets
 A: Il force les sous-classes à implémenter une méthode
 
-Q: En Java, que fait this(...) quand il est utilisé dans un constructeur ?
-A: Il appelle le constructeur de la classe mère
-A*: Il appelle un autre constructeur de la même classe
-A: Il crée une copie de l'objet courant
-A: Il appelle le destructeur de l'objet courant
+Q: En Java, que fait this(...) utilisé dans un constructeur ?
+A: Elle appelle le constructeur de la classe parente
+A*: Elle appelle un autre constructeur de la même classe
+A: Elle crée une copie de l'objet courant
+A: Elle appelle le destructeur de l'objet courant
 
-Q: Quelle relation décrit : « une Bibliothèque contient des Livres, mais les livres peuvent continuer d'exister si la bibliothèque ferme » ?
+Q: Quelle relation décrit : « une Library contient des Books, mais les livres peuvent continuer d'exister si la bibliothèque ferme » ?
 A: Composition
 A: Héritage
 A*: Agrégation
@@ -461,23 +460,23 @@ A: Surcharge
 Q: À quoi sert une classe interne (imbriquée) en Java ?
 A: À rendre la classe externe abstraite
 A*: À définir une classe à l'intérieur d'une autre quand elle lui est logiquement liée
-A: À éviter l'utilisation de constructeurs
+A: À éviter d'utiliser des constructeurs
 A: À hériter de deux classes
 
 Q: Quel problème le mot-clé virtual (héritage virtuel) résout-il en C++ ?
-A: Il fait s'exécuter toutes les fonctions plus vite
+A: Il rend toutes les fonctions plus rapides
 A: Il empêche une classe d'être copiée
-A*: Il garantit qu'une classe de base partagée n'a qu'une seule instance dans le problème du diamant
-A: Il permet aux membres privés d'être hérités
+A*: Il garantit qu'une base partagée n'a qu'une seule instance dans le problème du diamant
+A: Il permet d'hériter des membres privés
 
 Q: En Java, à quoi sert l'opérateur instanceof ?
-A: À créer une nouvelle instance d'une classe
-A*: À tester si un objet est une instance d'une classe ou d'une interface donnée
-A: À comparer deux objets pour l'égalité
-A: À copier un objet
+A: Créer une nouvelle instance d'une classe
+A*: Tester si un objet est une instance d'une classe ou d'une interface donnée
+A: Comparer deux objets pour l'égalité
+A: Copier un objet
 
 Q: Laquelle de ces affirmations sur le polymorphisme est correcte ?
 A: Il permet à une classe de n'avoir qu'une seule forme
-A*: Il permet à la même interface ou au même nom de méthode de se comporter différemment selon l'objet réel
+A*: Il permet à une même interface ou un même nom de méthode de se comporter différemment selon l'objet réel
 A: Il cache les données d'un objet
 A: Il crée de nouvelles classes à partir de classes existantes
